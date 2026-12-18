@@ -1423,9 +1423,9 @@
 
   <!-- ==================== COMPLETE APPLICATION SCRIPT (NON-BLOCKING FIREBASE + FULL FALLBACK) ==================== -->
   <script type="module">
-    // =========================================================================
+    
     // 1. FIREBASE CONFIGURATION (Connected to your neer-consultant project)
-    // =========================================================================
+    
     const MY_FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAPYTJbAZWJKl9mgnRt4VrpykGjI2_iLP8',
       authDomain: 'neer-consultant.firebaseapp.com',
@@ -1467,9 +1467,9 @@
     let cloudHelpMsg = '';
     let unsubs = [];
 
-    // =========================================================================
+    
     // 2. SEED DATA & APPLICATION STATE
-    // =========================================================================
+    
     const seedProjects = [
       {
         id: 'seed_1',
@@ -1572,9 +1572,9 @@
     let pendingSlider3DDataUrl = '';
     let toastTimer = null;
 
-    // =========================================================================
+    
     // 3. HELPER UTILITIES (TOAST, HASH, IMAGE COMPRESSOR, ESCAPE HTML)
-    // =========================================================================
+    
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1656,9 +1656,9 @@
       return 'bg-amber-500/20 text-amber-300 border-amber-400/35';
     }
 
-    // =========================================================================
+    
     // 4. FIRESTORE COLLECTION HELPERS
-    // =========================================================================
+    
     const projectsCol = () =>
       usingUserFirebase
         ? fbSDK.collection(db, 'projects')
@@ -1927,9 +1927,9 @@
     // Expose immediately on window so it is always callable
     window.recheckFirebaseConnection = recheckFirebaseConnection;
 
-    // =========================================================================
+    
     // 6. GALLERY, LIGHTBOX, SLIDER & 3D TILT ENGINE
-    // =========================================================================
+    
     function attachTiltEffects(root = document) {
       const cards = root.querySelectorAll('.tilt-card');
       cards.forEach((card) => {
@@ -2112,9 +2112,9 @@
       });
     }
 
-    // =========================================================================
+    
     // 7. ADMIN AUTH STATE, MODALS & 4-TAB STUDIO MANAGEMENT
-    // =========================================================================
+    
     function setAuthStatus(msg, isError = false) {
       const el = document.getElementById('admin-auth-status');
       if (!el) return;
@@ -2410,9 +2410,9 @@
     window.adminLogout = adminLogout;
     window.resetProjectForm = resetProjectForm;
 
-    // =========================================================================
+
     // 8. SCROLL REVEAL, ANIMATED COUNTERS & CIRCULAR SCROLL PROGRESS RING
-    // =========================================================================
+    
     function initScrollAndCounters() {
       // Safe Reveal Observer with failsafe so content is NEVER stuck invisible
       const items = document.querySelectorAll('.reveal-item');
@@ -2503,10 +2503,9 @@
         handleScroll();
       }
     }
-
-    // =========================================================================
+    
     // 9. EVENT LISTENERS & FORM SUBMISSIONS
-    // =========================================================================
+    
     function bindAllEventListeners() {
       // Mobile Nav Drawer
       const mobileBtn = document.getElementById('mobile-menu-btn');
@@ -2923,9 +2922,6 @@
       });
     }
 
-    // =========================================================================
-    // 10. APP BOOTSTRAP (INSTANT UI INIT + BACKGROUND FIREBASE SYNC)
-    // =========================================================================
     function dismissPreloader() {
       const pre = document.getElementById('preloader');
       if (pre) pre.classList.add('preloader-done');
@@ -2954,73 +2950,57 @@
       initApp();
     }
   </script>
-  <script>
+<script>
   const inquiryForm = document.querySelector('#consultation-form, #contact-form, form');
-
-  // Tomar Gmail ar WhatsApp number (880 diye shuru korba, '+' ba space diba na)
-  const MY_EMAIL = 'neerconsultant2012@gmail.com';
-  const MY_WHATSAPP = '8801711-951700'; // <-- Ekhane tomar nijer WhatsApp number bosiye dao (jemon: 8801712345678)
+  const MY_EMAIL = 'gourabhimel@gmail.com';
+  const MY_WHATSAPP = '8801711951700';
 
   if (inquiryForm) {
-    inquiryForm.addEventListener('submit', async (e) => {
+    inquiryForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      // 1) Form-er sob input, select, textarea theke data collect kora
-      const data = {};
+      const payload = {
+        _subject: 'New Client Inquiry - Neer Consultant',
+        _template: 'table',
+        _captcha: 'false'
+      };
+
       const waLines = ['*New Project Inquiry — Neer Consultant*'];
 
       inquiryForm.querySelectorAll('input, select, textarea').forEach((el, index) => {
-        if (el.type === 'submit' || el.type === 'button' || el.type === 'hidden') return;
+        if (['submit', 'button', 'hidden'].includes(el.type)) return;
         const value = (el.value || '').trim();
         if (!value) return;
-
         const label = el.name || el.id || el.placeholder || `Field ${index + 1}`;
-        data[label] = value;
+        payload[label] = value;
         waLines.push(`*${label}:* ${value}`);
       });
 
-      const submitBtn = inquiryForm.querySelector('button[type="submit"], input[type="submit"]');
-      const originalBtnText = submitBtn ? submitBtn.innerText : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Sending...';
-      }
+      const cleanPhone = String(MY_WHATSAPP || '8801711951700').replace(/\D/g, '');
+      const fullText = `Hello Neer Consultant\n\n${waLines.join('\n')}`;
+      const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(fullText)}`;
 
-      // 2) WhatsApp link ready kore sathe sathe open kora (jate browser popup block na kore)
-      const waUrl = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(waLines.join('\n'))}`;
-      const waTab = window.open(waUrl, '_blank');
+      // FormSubmit AJAX endpoint + keepalive jate mobile redirect-e request na kate
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(MY_EMAIL)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
 
-      // 3) Background-e shorashori tomar Gmail-e email pathano (FormSubmit)
-      try {
-        const res = await fetch(`https://formsubmit.co/ajax/${MY_EMAIL}`, {
-          method: 'POST',
-          keepalive: true,
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            _subject: 'New Client Inquiry - Neer Consultant',
-            _template: 'table',
-            _captcha: 'false',
-            ...data
-          })
-        });
+      inquiryForm.reset();
 
-        if (res.ok) {
-          inquiryForm.reset();
-          alert('Thank you! Tomar project details Gmail ebong WhatsApp-e pathano hoyeche.');
-        } else {
-          alert('WhatsApp open hoyeche, kintu Email pathate somossa hoyeche. Abar try koro.');
-        }
-      } catch (err) {
-        console.error(err);
-        if (!waTab) window.location.href = waUrl;
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerText = originalBtnText;
-        }
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        setTimeout(() => {
+          window.location.href = waUrl;
+        }, 250);
+      } else {
+        const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!opened) window.location.href = waUrl;
       }
     });
   }
